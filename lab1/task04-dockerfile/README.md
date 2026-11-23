@@ -1,3 +1,53 @@
+# Первый Dockerfile для Python
+
+## Приложение
+
+```python
+print("Hello, Docker!")
+```
+
+## Dockerfile
+
+```dockerfile
+# Базовый образ (лёгкий вариант Python 3.8)
+FROM python:3.8-slim
+
+# Рабочий каталог внутри образа
+WORKDIR /app
+
+# Копируем приложение в образ
+COPY app.py .
+
+# Команда запуска приложения (формат-список)
+CMD ["python", "app.py"]
+```
+
+## Что делает каждая инструкция
+
+В `FROM python:3.8-slim` выберем базовый образ с Python 3.8.
+
+Через `WORKDIR /app` зададим рабочий каталог для следующих инструкций и запуска приложения.
+
+Командой `COPY app.py .` скопируем файл из контекста сборки в `/app/app.py`.
+
+В `CMD ["python", "app.py"]` укажем команду по умолчанию. При запуске контейнера Python прочитает файл из каталога `/app`.
+
+## Проверка
+
+Сначала проверим программу на хосте, затем проверим Dockerfile. Для данных Buildx выделим временный каталог `CHECK_DIR`.
+
+```text
+$ python3 app.py
+Hello, Docker!
+
+$ BUILDX_CONFIG="$CHECK_DIR" docker build --check --progress=plain .
+Check complete, no warnings found.
+```
+
+Соберём образ и запустим контейнер в задании 5.
+
+<div><hr></div>
+
 # Задание 4. Первый Dockerfile
 
 **Что делаем:** пишем Dockerfile для простого Python-приложения.
