@@ -1,3 +1,51 @@
+# Сборка и запуск образа hello-docker
+
+## Первая сборка и запуск
+
+Соберём образ для `linux/arm64`. Во временный каталог скопируем Dockerfile и `app.py` из задания 4. Передадим этот каталог как контекст сборки. Состояние Buildx сохраним отдельно в `BUILD_DIR`.
+
+```text
+$ BUILDX_CONFIG="$BUILD_DIR" docker build --progress=plain -t hello-docker .
+```
+
+Посмотрим имя, тег, ID и размер образа через `docker image ls hello-docker`. Затем запустим контейнер.
+
+```text
+REPOSITORY     TAG       IMAGE ID       SIZE
+hello-docker   latest    10d01170ed68   215MB
+
+$ docker run --rm hello-docker
+Hello, Docker!
+```
+
+## Пересборка и кэш
+
+Во временной копии `app.py` заменим приветствие на `Hello, Docker cache!` и повторим сборку той же командой.
+
+```text
+#6 [2/3] WORKDIR /app
+#6 CACHED
+
+#7 [3/3] COPY app.py .
+#7 DONE 0.0s
+
+$ docker run --rm hello-docker
+Hello, Docker cache!
+```
+
+Сравним журналы. У `WORKDIR /app` стоит отметка `CACHED`. Docker повторяет `COPY app.py .`, потому что содержимое файла изменилось. Digest базового образа `python:3.8-slim` в обоих журналах одинаковый.
+
+## Исходный вариант после эксперимента
+
+Вернём исходный `app.py` и пересоберём `hello-docker`. При запуске снова получим исходное приветствие.
+
+```text
+$ docker run --rm hello-docker
+Hello, Docker!
+```
+
+<div><hr></div>
+
 # Задание 5. Сборка и запуск своего образа
 
 **Что делаем:** собираем образ из Dockerfile задания 4 и запускаем
