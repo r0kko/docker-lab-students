@@ -1,3 +1,53 @@
+# Сохранение базы MySQL после пересоздания контейнера
+
+## Создание базы
+
+В контейнере из задания 6 создадим базу `testdb` и проверим её наличие командой `SHOW DATABASES`.
+
+```text
+mysql> CREATE DATABASE testdb;
+
+Перед удалением
+da024b7ce77e running mysql:8.0 mysql-data -> /var/lib/mysql
+```
+
+## Удаление и повторный запуск
+
+Остановим контейнер через `docker stop` и удалим его через `docker rm`. Проверим имя в `docker ps -a`. Список пуст, а `docker volume inspect mysql-data` по-прежнему возвращает сведения о томе.
+
+```text
+$ docker ps -a (фильтр по имени)
+NAMES     STATUS
+```
+
+Создадим контейнер из того же образа `mysql:8.0` и подключим `mysql-data`. Сравним ID, чтобы убедиться, что контейнер новый.
+
+```text
+После пересоздания
+980c737dab59 running mysql:8.0 mysql-data -> /var/lib/mysql
+```
+
+## Проверка данных
+
+```text
+mysql> SHOW DATABASES;
++--------------------+
+| Database           |
++--------------------+
+| information_schema |
+| mysql              |
+| performance_schema |
+| sys                |
+| testdb             |
++--------------------+
+```
+
+Повторим `SHOW DATABASES`. В обоих списках есть `testdb`. Файлы базы хранятся в томе, подключённом к `/var/lib/mysql`.
+
+Найдём поле `Mountpoint` в выводе `docker volume inspect mysql-data`. Путь `/var/lib/docker/volumes/mysql-data/_data` относится к виртуальной машине Linux в Docker Desktop.
+
+<div><hr></div>
+
 # Задание 7. Данные переживают контейнер
 
 **Что делаем:** создаём базу в MySQL, **удаляем контейнер**, запускаем
