@@ -1,0 +1,37 @@
+Redis в пользовательской сети Docker
+
+$ docker network create my-network
+fcbf4131f84bbe522abc8dc2acedf584f1c81a9b53d9ad7ba34721a657a5639a
+
+$ docker network ls --filter name='^my-network$'
+NETWORK ID     NAME         DRIVER    SCOPE
+fcbf4131f84b   my-network   bridge    local
+
+$ docker run -d --name redis-server --network my-network redis:8.2.9
+2fdd5b0c67d331b00ea78badafe6ca86447dece09ef00293a2edbe6200cdb319
+
+Первый запрос пришёлся на запуск Redis. Дождёмся сообщения
+Ready to accept connections tcp и повторим запрос. Получим PONG.
+
+$ docker exec redis-server redis-cli --raw ping
+PONG
+
+$ docker network inspect my-network
+Выдержка из вывода:
+{
+  "Name": "my-network",
+  "Driver": "bridge",
+  "Containers": {
+    "2fdd5b0c67d331b00ea78badafe6ca86447dece09ef00293a2edbe6200cdb319": {
+      "Name": "redis-server",
+      "IPv4Address": "172.27.0.2/16"
+    }
+  }
+}
+
+$ docker inspect --format '{{json .HostConfig.PortBindings}}' redis-server
+{}
+
+$ docker run --rm --network my-network redis:8.2.9 \
+  redis-cli --raw -h redis-server ping
+PONG
