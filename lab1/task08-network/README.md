@@ -1,3 +1,39 @@
+# Redis в пользовательской сети Docker
+
+## Создание сети и запуск Redis
+
+Создал сеть `my-network` с драйвером `bridge` и запустил контейнер `redis-server` из образа `redis:8.2.9` без публикации порта на хост.
+
+```text
+$ docker network create my-network
+$ docker run -d --name redis-server --network my-network redis:8.2.9
+
+$ docker network ls --filter name='^my-network$'
+NETWORK ID     NAME         DRIVER    SCOPE
+fcbf4131f84b   my-network   bridge    local
+```
+
+## Проверка Redis и адрес в сети
+
+```text
+$ docker exec redis-server redis-cli --raw ping
+PONG
+```
+
+В выводе `docker network inspect my-network` контейнер `redis-server` указан с IPv4-адресом `172.27.0.2/16`. Проверка `PortBindings` вернула `{}`.
+
+## Подключение по имени из соседнего контейнера
+
+```text
+$ docker run --rm --network my-network redis:8.2.9 \
+  redis-cli --raw -h redis-server ping
+PONG
+```
+
+Контейнер в той же сети обратился к Redis по имени `redis-server` и получил `PONG`.
+
+<div><hr></div>
+
 # Задание 8. Своя сеть: Redis
 
 **Что делаем:** создаём пользовательскую сеть Docker и запускаем в ней
