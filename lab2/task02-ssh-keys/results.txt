@@ -1,0 +1,37 @@
+Вход в контейнер Ubuntu по SSH-ключу
+
+$key указывает на файл закрытого учебного ключа вне репозитория.
+$ ssh-keygen -q -t ed25519 -f "$key" -N "" -C docker-ipr-lab
+
+Передадим публичный ключ в контейнер через стандартный ввод.
+$ docker exec -i ubuntu-ssh sh -c "$install_key" < "$key.pub"
+Значение install_key:
+set -eu
+install -d -m 700 /root/.ssh
+touch /root/.ssh/authorized_keys
+chmod 600 /root/.ssh/authorized_keys
+IFS= read -r key
+if ! grep -qxF -- "$key" /root/.ssh/authorized_keys; then
+    printf '%s\n' "$key" >> /root/.ssh/authorized_keys
+fi
+
+$ docker exec ubuntu-ssh stat -c '%a %U %n' /root/.ssh /root/.ssh/authorized_keys
+700 root /root/.ssh
+600 root /root/.ssh/authorized_keys
+
+Для проверки подлинности сервера возьмём его публичный ключ
+из /etc/ssh/ssh_host_ed25519_key.pub и запишем во временный файл known_hosts.
+Передадим SSH путь к учебному ключу, имя пользователя и порт.
+$ ssh -v -F /dev/null -o BatchMode=yes -o ConnectTimeout=5 \
+    -o IdentitiesOnly=yes -o IdentityAgent=none -o PreferredAuthentications=publickey \
+    -o StrictHostKeyChecking=yes -o HostKeyAlgorithms=ssh-ed25519 \
+    -o GlobalKnownHostsFile=/dev/null -o UserKnownHostsFile="$known_hosts" \
+    -i "$key" -p 2222 root@127.0.0.1 'hostname && whoami'
+Authenticated to 127.0.0.1 ([127.0.0.1]:2222) using "publickey".
+cc21d8b2cc5a
+root
+Код выхода: 0.
+
+Повторим вход с IdentityFile=none и отключённым агентом.
+root@127.0.0.1: Permission denied (publickey).
+Код выхода: 255.
