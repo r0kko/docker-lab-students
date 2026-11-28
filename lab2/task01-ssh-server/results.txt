@@ -1,0 +1,45 @@
+SSH-сервер в контейнере Ubuntu
+
+$ docker run -d -p 127.0.0.1:2222:22 --name ubuntu-ssh ubuntu sleep infinity
+cc21d8b2cc5a063a2dafbaad6f9fd73d80e954f63652012bf9c03ce7270518cc
+
+Система и установленный пакет
+Ubuntu 26.04.1 LTS
+openssh-server	1:10.2p1-2ubuntu3.8
+
+$ docker exec -i ubuntu-ssh bash -euo pipefail
+install -d /etc/ssh/sshd_config.d
+cat > /etc/ssh/sshd_config.d/00-ipr-lab.conf <<'CONF'
+PubkeyAuthentication yes
+PermitRootLogin prohibit-password
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+CONF
+apt-get -o Acquire::Retries=2 update
+DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=2 install -y --no-install-recommends openssh-server
+install -d /run/sshd
+/usr/sbin/sshd -t
+/usr/sbin/sshd
+
+$ docker port ubuntu-ssh 22/tcp
+127.0.0.1:2222
+
+$ docker exec ubuntu-ssh /usr/sbin/sshd -T
+Выдержка по параметрам аутентификации:
+kbdinteractiveauthentication no
+passwordauthentication no
+permitrootlogin prohibit-password
+pubkeyauthentication yes
+
+Запишем публичный ключ хоста контейнера во временный файл known_hosts.
+Укажем пользователя root и порт 2222.
+Подключимся с хоста без клиентского ключа.
+$ ssh -v -F /dev/null -o BatchMode=yes -o ConnectTimeout=5 \
+    -o IdentitiesOnly=yes -o IdentityAgent=none -o IdentityFile=none \
+    -o StrictHostKeyChecking=yes -o HostKeyAlgorithms=ssh-ed25519 \
+    -o GlobalKnownHostsFile=/dev/null -o UserKnownHostsFile="$known_hosts" \
+    -p 2222 root@127.0.0.1
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
+debug1: Authentications that can continue: publickey
+root@127.0.0.1: Permission denied (publickey).
+exit status 255
