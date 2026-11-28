@@ -1,0 +1,21 @@
+Обмен сообщением через Redis между Python-контейнерами
+
+$ docker exec redis-server redis-cli --raw ping
+PONG
+
+$ docker run --rm --network my-network \
+    --mount "type=bind,source=$PWD/set_message.py,target=/set_message.py,readonly" \
+    python:3.8-slim bash -ec \
+    'pip install -q --disable-pip-version-check --root-user-action=ignore redis && python /set_message.py'
+Message set in Redis
+
+$ docker run --rm --network my-network \
+    --mount "type=bind,source=$PWD/get_message.py,target=/get_message.py,readonly" \
+    python:3.8-slim bash -ec \
+    'pip install -q --disable-pip-version-check --root-user-action=ignore redis && python /get_message.py'
+Message from Redis: Hello from Python
+
+$ docker exec redis-server redis-cli --raw get message
+Hello from Python
+
+Имя redis-server разрешает встроенный DNS Docker в пользовательской сети my-network. Он возвращает текущий IP контейнера, поэтому его можно пересоздать с тем же именем, не меняя адрес в скриптах.
