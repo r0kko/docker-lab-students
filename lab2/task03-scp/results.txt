@@ -1,0 +1,37 @@
+Копирование файлов между контейнером и хостом через SCP
+
+Используем учебный ключ из задания 11 и проверку ключа сервера.
+$key указывает на закрытый ключ вне репозитория, $known_hosts содержит
+публичный ключ сервера в формате known_hosts.
+Параметры входа передаём командам SSH и SCP через массив login.
+
+login=(-F /dev/null -o BatchMode=yes -o ConnectTimeout=5
+       -o IdentitiesOnly=yes -o IdentityAgent=none
+       -o PreferredAuthentications=publickey -o StrictHostKeyChecking=yes
+       -o HostKeyAlgorithms=ssh-ed25519 -o GlobalKnownHostsFile=/dev/null
+       -o UserKnownHostsFile="$known_hosts" -i "$key")
+
+Создаём файл внутри контейнера и копируем его на хост.
+$ ssh "${login[@]}" -p 2222 root@127.0.0.1 \
+    "umask 077; printf '%s\n' 'Hello from container' > /root/testfile.txt"
+$ scp "${login[@]}" -P 2222 root@127.0.0.1:/root/testfile.txt ./
+Код выхода SCP: 0.
+$ cat testfile.txt
+Hello from container
+
+Создаём файл на хосте, копируем в контейнер и читаем через SSH.
+Локальный hostfile.txt содержит строку: Hello from host
+$ scp "${login[@]}" -P 2222 hostfile.txt root@127.0.0.1:/root/
+Код выхода SCP: 0.
+$ ssh "${login[@]}" -p 2222 root@127.0.0.1 'cat /root/hostfile.txt'
+Hello from host
+
+$ shasum -a 256 testfile.txt hostfile.txt
+d9d7f5db84997ec7de667160734790b8020b3ab68881f9f64a7dab1f86db1c3a  testfile.txt
+bf9225ac0d7b681e036c02acca9a7ee1c5e544bb30ca70259e407e5f4b6cb587  hostfile.txt
+$ ssh "${login[@]}" -p 2222 root@127.0.0.1 'sha256sum /root/testfile.txt /root/hostfile.txt'
+d9d7f5db84997ec7de667160734790b8020b3ab68881f9f64a7dab1f86db1c3a  /root/testfile.txt
+bf9225ac0d7b681e036c02acca9a7ee1c5e544bb30ca70259e407e5f4b6cb587  /root/hostfile.txt
+
+Сравниваем содержимое файлов побайтно и по SHA-256.
+Каждая копия совпадает с исходным файлом.
