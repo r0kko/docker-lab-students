@@ -1,3 +1,38 @@
+# Подготовка проекта Flask и PostgreSQL
+
+## Настройка Compose
+
+Указываем PostgreSQL `postgres:13` и адрес приложения `127.0.0.1:5001`. Flask подключается к базе по имени сервиса `db`. Параметр входа передаём через переменную окружения `POSTGRES_PASSWORD`.
+
+```text
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:5001:5001"
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    depends_on:
+      - db
+
+  db:
+    image: postgres:13
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: mydb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+volumes:
+  pgdata:
+```
+
+## Проверка начальных данных
+
+Смотрим `init.sql`. При первом запуске пустого тома таблица `users` получает три записи. Проверяем конфигурацию командой `docker compose config -q`.
+<div><hr></div>
+
 # Задание 4. Файлы проекта: Flask + PostgreSQL
 
 **Что делаем:** готовим многоконтейнерное приложение — веб-сервис на Flask,

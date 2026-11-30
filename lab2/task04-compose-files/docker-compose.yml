@@ -2,20 +2,20 @@ services:
   web:
     build: .
     ports:
-      # ВПИШИТЕ порт приложения (см. app.run в app.py): "ПОРТ:ПОРТ"
-      - "____"
+      - "127.0.0.1:5001:5001"
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
     depends_on:
       - db
 
   db:
-    # ВПИШИТЕ образ PostgreSQL версии 13:
-    image: ____
+    image: postgres:13
     environment:
-      POSTGRES_PASSWORD: ____   # ВПИШИТЕ пароль (как в app.py)
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       POSTGRES_DB: mydb
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
 volumes:
   pgdata:
