@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask, render_template_string
 import psycopg2
 
@@ -7,11 +9,10 @@ app = Flask(__name__)
 @app.route("/")
 def index():
     conn = psycopg2.connect(
-        # ВПИШИТЕ имя сервиса базы данных из docker-compose.yml:
-        host="____",
+        host="db",
         database="mydb",
         user="postgres",
-        password="mysecretpassword",
+        password=os.environ["POSTGRES_PASSWORD"],
     )
     cursor = conn.cursor()
     cursor.execute("SELECT name FROM users;")
