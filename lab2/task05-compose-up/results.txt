@@ -1,0 +1,35 @@
+$ docker compose ps
+NAME                  IMAGE               COMMAND                  SERVICE   CREATED         STATUS         PORTS
+ipr-dec04-web-db-1    postgres:13         "docker-entrypoint.s…"   db        2 minutes ago   Up 2 minutes   5432/tcp
+ipr-dec04-web-web-1   ipr-dec04-web-web   "python app.py"          web       2 minutes ago   Up 2 minutes   127.0.0.1:5001->5001/tcp
+
+$ curl http://127.0.0.1:5001/
+<h1>Users</h1><ul><li>Alice</li><li>Bob</li><li>Charlie</li></ul>
+
+$ docker compose logs --tail=5 web
+web-1  |  * Running on all addresses (0.0.0.0)
+web-1  |  * Running on http://127.0.0.1:5001
+web-1  |  * Running on http://172.29.0.3:5001
+web-1  | [33mPress CTRL+C to quit[0m
+web-1  | 172.29.0.1 - - [04/Dec/2026 19:44:31] "GET / HTTP/1.1" 200 -
+
+$ docker compose logs --tail=5 db
+db-1  | 2026-12-04 19:44:18.875 UTC [70] LOG:  could not close temporary statistics file "pg_stat_tmp/global.tmp": No space left on device
+db-1  | 2026-12-04 19:44:29.201 UTC [69] LOG:  using stale statistics instead of current ones because stats collector is not responding
+db-1  | 2026-12-04 19:44:29.203 UTC [70] LOG:  could not write temporary statistics file "pg_stat_tmp/db_13532.tmp": No space left on device
+db-1  | 2026-12-04 19:44:29.203 UTC [70] LOG:  could not close temporary statistics file "pg_stat_tmp/db_0.tmp": No space left on device
+db-1  | 2026-12-04 19:44:29.203 UTC [70] LOG:  could not close temporary statistics file "pg_stat_tmp/global.tmp": No space left on device
+
+$ docker compose down
+ Container ipr-dec04-web-web-1 Stopping 
+ Container ipr-dec04-web-web-1 Stopped 
+ Container ipr-dec04-web-web-1 Removing 
+ Container ipr-dec04-web-web-1 Removed 
+ Container ipr-dec04-web-db-1 Stopping 
+ Container ipr-dec04-web-db-1 Stopped 
+ Container ipr-dec04-web-db-1 Removing 
+ Container ipr-dec04-web-db-1 Removed 
+ Network ipr-dec04-web_default Removing 
+ Network ipr-dec04-web_default Removed
+
+Если добавим флаг -v, Compose удалит том pgdata. При первом запуске с пустым томом снова выполнится init.sql.
