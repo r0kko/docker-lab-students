@@ -1,0 +1,64 @@
+$ docker push 127.0.0.1:15000/myapp-web:latest
+The push refers to repository [127.0.0.1:15000/myapp-web]
+5026d63abf01: Pushed
+44136fa355b3: Pushed
+0cd45dda32d5: Pushed
+d847ad1879f2: Pushed
+cb7cb41cacec: Pushed
+e3a35ae06f3b: Pushed
+0fdde2cc11e0: Pushed
+23c677e0eea5: Pushed
+14c9d9d19932: Pushed
+56d45b8e1404: Pushed
+latest: digest: sha256:33b6651cd01d0895d2ba6dcfaec0fa52e2020a923eb951db85321cc649e7af90 size: 856
+
+$ docker image rm 127.0.0.1:15000/myapp-web:latest ipr-dec04-web-web
+Untagged: 127.0.0.1:15000/myapp-web:latest
+Untagged: ipr-dec04-web-web:latest
+Deleted: sha256:33b6651cd01d0895d2ba6dcfaec0fa52e2020a923eb951db85321cc649e7af90
+
+Загрузка через Compose:
+ Image 127.0.0.1:15000/myapp-web:latest Pulling 
+ Image postgres:13 Pulling 
+ 0fdde2cc11e0 Pulling fs layer 0B
+ 0cd45dda32d5 Pulling fs layer 0B
+ cb7cb41cacec Pulling fs layer 0B
+ d847ad1879f2 Pulling fs layer 0B
+ 14c9d9d19932 Pulling fs layer 0B
+ 56d45b8e1404 Pulling fs layer 0B
+ 23c677e0eea5 Pulling fs layer 0B
+ e3a35ae06f3b Pulling fs layer 0B
+ 56d45b8e1404 Already exists 0B
+ 5026d63abf01 Download complete 0B
+ 44136fa355b3 Already exists 0B
+ 0fdde2cc11e0 Already exists 0B
+ 0cd45dda32d5 Already exists 0B
+ cb7cb41cacec Already exists 0B
+ d847ad1879f2 Already exists 0B
+ 23c677e0eea5 Already exists 0B
+ 14c9d9d19932 Already exists 0B
+ e3a35ae06f3b Already exists 0B
+ 23c677e0eea5 Extracting 1B
+ e3a35ae06f3b Pull complete 0B
+ 0fdde2cc11e0 Pull complete 0B
+ 23c677e0eea5 Pull complete 0B
+ Image 127.0.0.1:15000/myapp-web:latest Pulled 
+ Image postgres:13 Pulled 
+ Network ipr-dec04-web_default Creating 
+ Network ipr-dec04-web_default Created 
+ Container ipr-dec04-web-db-1 Creating 
+ Container ipr-dec04-web-db-1 Created 
+ Container ipr-dec04-web-web-1 Creating 
+ Container ipr-dec04-web-web-1 Created 
+ Container ipr-dec04-web-db-1 Starting 
+ Container ipr-dec04-web-db-1 Started 
+ Container ipr-dec04-web-web-1 Starting 
+ Container ipr-dec04-web-web-1 Started
+
+GET /v2/_catalog
+{"repositories":["myapp-web"]}
+
+GET /
+<h1>Users</h1><ul><li>Alice</li><li>Bob</li><li>Charlie</li></ul>
+
+ID из реестра: 127.0.0.1:15000/myapp-web@sha256:33b6651cd01d0895d2ba6dcfaec0fa52e2020a923eb951db85321cc649e7af90
