@@ -1,0 +1,9 @@
+Собираем обе версии Dockerfile с PYTHON_IMAGE=python:3.8 и PYTHON_IMAGE=python:3.8-slim.
+Измеряем размер через docker image inspect.
+python:3.8       1468288444 байт
+python:3.8-slim   243916253 байт
+
+GET /
+<h1>Users</h1><ul><li>Alice</li><li>Bob</li><li>Charlie</li></ul>
+
+Коэффициент уменьшения: 6,02.
