@@ -1,0 +1,14 @@
+Соберём два варианта с PYTHON_IMAGE=python:3.8 и PYTHON_IMAGE=python:3.8-slim.
+Сравним размеры через docker image inspect.
+python:3.8       1468288444 байт
+python:3.8-slim   243916253 байт
+
+GET /
+<h1>Users</h1><ul><li>Alice</li><li>Bob</li><li>Charlie</li></ul>
+
+Коэффициент уменьшения: 6,02.
+
+Для повтора из корня репозитория укажем каталог с app.py и requirements.txt как контекст сборки.
+docker build -f pro/pro01-slim/Dockerfile --build-arg PYTHON_IMAGE=python:3.8 -t flask:full lab2/task04-compose-files
+docker build -f pro/pro01-slim/Dockerfile --build-arg PYTHON_IMAGE=python:3.8-slim -t flask:slim lab2/task04-compose-files
+docker image inspect --format '{{.Size}}' flask:full flask:slim
