@@ -1,0 +1,11 @@
+HTTP 200, запрос 1
+<h1>Users</h1><ul><li>Alice</li><li>Bob</li><li>Charlie</li></ul><p>Visits: 1</p>
+
+HTTP 200, запрос 2
+<h1>Users</h1><ul><li>Alice</li><li>Bob</li><li>Charlie</li></ul><p>Visits: 2</p>
+
+HTTP 200, запрос 3
+<h1>Users</h1><ul><li>Alice</li><li>Bob</li><li>Charlie</li></ul><p>Visits: 3</p>
+
+Между вторым и третьим запросом запускаем docker compose down и up без удаления томов.
+Каталоги данных тестовых томов размещаем на диске хоста.
