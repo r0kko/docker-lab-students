@@ -1,0 +1,17 @@
+Из корня репозитория выгрузим файловые системы двух этапов через docker build --output type=tar.
+builder: 469748224 байт
+runtime: 177406976 байт
+
+Версия psycopg2 в runtime:
+2.9.10 (dt dec pq3 ext lo64)
+Проверим command -v gcc и command -v make. Обе команды завершаются без вывода.
+
+GET /
+<h1>Users</h1><ul><li>Alice</li><li>Bob</li><li>Charlie</li></ul>
+
+Команды для повторного сравнения из корня проекта
+for stage in builder runtime; do
+  docker build -f pro/pro02-multistage/Dockerfile --target "$stage" \
+    --output "type=tar,dest=$stage.tar" .
+  wc -c < "$stage.tar"
+done
