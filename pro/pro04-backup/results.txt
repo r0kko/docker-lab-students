@@ -1,0 +1,21 @@
+Дамп: mydb-20261204T194919Z.bHlpSi.dump
+
+До удаления:
+Alice
+Bob
+Charlie
+Diana
+
+$ DROP TABLE users;
+DROP TABLE
+
+$ SELECT to_regclass('public.users') IS NULL;
+t
+
+База mydb восстановлена.
+
+После восстановления:
+Alice
+Bob
+Charlie
+Diana
