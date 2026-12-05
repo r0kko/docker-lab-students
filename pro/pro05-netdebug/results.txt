@@ -1,0 +1,32 @@
+До отключения: HTTP 200.
+docker network inspect: ipr-dec05-netdebug-db-1, ipr-dec05-netdebug-web-1.
+
+$ docker network disconnect ipr-dec05-netdebug_default ipr-dec05-netdebug-db-1
+HTTP 500
+
+$ docker compose ps
+web: running
+db: running
+
+$ docker network inspect ipr-dec05-netdebug_default
+В сети: ipr-dec05-netdebug-web-1.
+
+$ docker exec ipr-dec05-netdebug-web-1 getent hosts db
+Вывод пуст. Код выхода: 2.
+
+$ docker compose logs db
+Сервер сообщает о готовности принимать соединения.
+$ docker exec ipr-dec05-netdebug-db-1 pg_isready -U postgres -d mydb
+/var/run/postgresql:5432 - accepting connections
+
+$ docker network connect --alias db ipr-dec05-netdebug_default ipr-dec05-netdebug-db-1
+$ docker exec ipr-dec05-netdebug-web-1 getent hosts db
+192.168.16.2    db
+HTTP 200
+<h1>Users</h1><ul><li>Alice</li><li>Bob</li><li>Charlie</li></ul>
+
+Сравниваем ID до отключения и после подключения. Совпадают:
+web be4b7b472b24977288433a95c02c98db2cfe8dcaff54404dbe20edd509e61c62
+db  72d593e369170f9a2bfc1ad3312a9da2212209ce1a08e8e0f30691ab6a5273f9.
+
+Причина: db отключён от сети Compose и недоступен по имени из web.
