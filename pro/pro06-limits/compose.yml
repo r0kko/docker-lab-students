@@ -1,0 +1,9 @@
+services:
+  load:
+    image: python:3.8-slim
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: 0.5
+    volumes:
+      - ./load.py:/load.py:ro
+    command: ["python", "/load.py", "cpu", "--seconds", "20"]

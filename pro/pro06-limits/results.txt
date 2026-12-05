@@ -1,0 +1,20 @@
+Задаём 128 МиБ памяти, 0,5 CPU и общий предел память + swap 128 МиБ.
+Проверяем конфигурацию Compose командой docker compose config -q.
+
+Запускаем CPU-нагрузку через docker run и Docker Compose.
+$ docker stats --no-stream (выбранные столбцы)
+NAME                      CPU %     MEM USAGE / LIMIT   MEM %
+ipr-dec05-cli-cpu         49.66%    8.488MiB / 128MiB   6.63%
+ipr-dec05-limits-load-1   49.79%    8.074MiB / 128MiB   6.31%
+
+$ cat /sys/fs/cgroup/cpu.max
+$ cat /sys/fs/cgroup/cpu.stat
+ipr-dec05-cli-cpu: cpu.max=50000 100000, nr_throttled=24
+ipr-dec05-limits-load-1: cpu.max=50000 100000, nr_throttled=24
+
+Запускаем выделение памяти и ждём завершения обоих контейнеров.
+$ docker inspect (State.OOMKilled и State.ExitCode)
+ipr-dec05-cli-oom: OOMKilled=true, ExitCode=137
+ipr-dec05-compose-oom: OOMKilled=true, ExitCode=137
+
+Оба способа подтверждают квоту CPU и остановку при превышении памяти.
