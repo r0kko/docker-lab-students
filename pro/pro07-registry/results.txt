@@ -1,0 +1,57 @@
+Запустим registry:2 на 127.0.0.1:5000.
+Том: ipr-dec06-registry-data -> /var/lib/registry.
+
+Соберём отдельный образ из lab1/task04-dockerfile.
+$ docker tag ipr-dec06-hello:pro07 localhost:5000/ipr/hello-docker:pro07
+$ docker push localhost:5000/ipr/hello-docker:pro07
+The push refers to repository [localhost:5000/ipr/hello-docker]
+56d45b8e1404: Pushed
+0cd45dda32d5: Pushed
+cb7cb41cacec: Pushed
+901329f72a82: Pushed
+d847ad1879f2: Pushed
+8154d61a73cf: Pushed
+44136fa355b3: Pushed
+14c9d9d19932: Pushed
+pro07: digest: sha256:898540b10da619b5fb86b03b1b1ed3e20ea768df5a6d2f7a73e9d2a4b4af1214 size: 856
+
+$ docker image rm localhost:5000/ipr/hello-docker:pro07 ipr-dec06-hello:pro07
+Untagged: localhost:5000/ipr/hello-docker:pro07
+Untagged: ipr-dec06-hello:pro07
+Deleted: sha256:898540b10da619b5fb86b03b1b1ed3e20ea768df5a6d2f7a73e9d2a4b4af1214
+
+До загрузки проверим docker image inspect по тегу и по ID sha256:898540b10da619b5fb86b03b1b1ed3e20ea768df5a6d2f7a73e9d2a4b4af1214.
+Обе проверки до pull завершаются с ошибкой.
+
+$ docker pull localhost:5000/ipr/hello-docker:pro07
+pro07: Pulling from ipr/hello-docker
+901329f72a82: Pulling fs layer
+56d45b8e1404: Pulling fs layer
+0cd45dda32d5: Pulling fs layer
+14c9d9d19932: Pulling fs layer
+cb7cb41cacec: Pulling fs layer
+d847ad1879f2: Pulling fs layer
+d847ad1879f2: Already exists
+8154d61a73cf: Download complete
+44136fa355b3: Already exists
+901329f72a82: Already exists
+56d45b8e1404: Already exists
+0cd45dda32d5: Already exists
+14c9d9d19932: Already exists
+cb7cb41cacec: Already exists
+901329f72a82: Pull complete
+Digest: sha256:898540b10da619b5fb86b03b1b1ed3e20ea768df5a6d2f7a73e9d2a4b4af1214
+Status: Downloaded newer image for localhost:5000/ipr/hello-docker:pro07
+localhost:5000/ipr/hello-docker:pro07
+
+$ docker run --rm localhost:5000/ipr/hello-docker:pro07
+Hello, Docker!
+
+GET /v2/_catalog
+{"repositories":["ipr/hello-docker"]}
+GET /v2/ipr/hello-docker/tags/list
+{"name":"ipr/hello-docker","tags":["pro07"]}
+Digest из Registry API совпадает с push и pull.
+
+$ docker restart ipr-dec06-registry
+Каталог и теги совпадают с ответами до перезапуска.
