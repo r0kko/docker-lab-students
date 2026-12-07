@@ -1,0 +1,18 @@
+Соберём два образа с одним скриптом app.sh.
+$ docker build -f Dockerfile.cmd -t ipr-dec09-pro08:cmd .
+$ docker build -f Dockerfile.entrypoint -t ipr-dec09-pro08:entrypoint .
+
+$ docker run --rm ipr-dec09-pro08:cmd echo demo
+demo
+$ docker run -d --name ipr-dec09-pro08-entrypoint ipr-dec09-pro08:entrypoint echo demo
+PID=1 argc=2 args=echo demo
+
+Для замера остановки запустим CMD без аргументов. Вывод скрипта: PID=1 argc=0 args=
+$ docker stop --time 10 ipr-dec09-pro08-cmd
+SIGTERM: shutdown complete
+Время: 0.073 с. Код завершения: 0.
+$ docker stop --time 10 ipr-dec09-pro08-entrypoint
+SIGTERM: shutdown complete
+Время: 0.082 с. Код завершения: 0.
+
+Документация: https://docs.docker.com/reference/dockerfile/#shell-and-exec-form
