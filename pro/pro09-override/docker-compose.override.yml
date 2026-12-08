@@ -1,0 +1,11 @@
+name: myapp-dev
+
+services:
+  web:
+    build: ../../lab2/task04-compose-files
+    environment:
+      FLASK_DEBUG: "1"
+    ports:
+      - "127.0.0.1:${DEV_PORT:-5001}:5001"
+    volumes:
+      - ../../lab2/task04-compose-files/app.py:/app/app.py:ro

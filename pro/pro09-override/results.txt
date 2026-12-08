@@ -1,0 +1,155 @@
+Создадим локальный .env в каталоге задания.
+Зададим POSTGRES_PASSWORD и для prod укажем WEB_IMAGE=localhost:5000/ipr/myapp-web:pro09-prod.
+Для локальной проверки выберем DEV_PORT=15109 и PROD_PORT=15119.
+
+$ docker compose up
+HTTP 200 до правки: <h1>Users</h1><ul><li>Alice</li><li>Bob</li><li>Charlie</li></ul>
+HTTP 200 после правки: <h1>Users PRO09 DEV</h1><ul><li>Alice</li><li>Bob</li><li>Charlie</li></ul>
+Docker: ID контейнера, образ и время старта совпали до и после правки.
+
+$ docker compose -f docker-compose.yml -f docker-compose.prod.yml config
+Итоговые параметры web (без env):
+  image: localhost:5000/ipr/myapp-web:pro09-prod
+  pull_policy: always
+  restart: always
+  cpus: 0.5
+  mem_limit: 134217728
+  memswap_limit: 134217728
+Отсутствуют build, bind-монтирование кода и FLASK_DEBUG.
+
+$ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+Загрузка образа прошла. Digest: sha256:ead3b49672298b3b5eb78fddfec1b8ee2d73d56b78ad1b0bf7d228a01234a022
+HTTP 200 в prod: <h1>Users</h1><ul><li>Alice</li><li>Bob</li><li>Charlie</li></ul>
+Docker inspect: NanoCpus=500000000, Memory=134217728, MemorySwap=134217728.
+На учебном стенде разместим именованные тома PostgreSQL на диске хоста.
+
+Документация: https://docs.docker.com/reference/compose-file/merge/
+
+Повторная проверка обеих конфигураций
+Передадим DEV_PORT=15109, PROD_PORT=15119 и WEB_IMAGE=localhost:5000/ipr/myapp-web:pro09-prod через окружение.
+Сохраним ссылки на .env и относительные пути. Значения из .env в вывод не попадут.
+
+$ docker compose config --no-env-resolution --no-path-resolution
+name: myapp-dev
+services:
+  db:
+    environment:
+      POSTGRES_DB: mydb
+    env_file:
+      - path: .env
+    image: postgres:13
+    networks:
+      default: null
+    volumes:
+      - type: volume
+        source: pgdata
+        target: /var/lib/postgresql/data
+        volume: {}
+      - type: bind
+        source: ../../lab2/task04-compose-files/init.sql
+        target: /docker-entrypoint-initdb.d/init.sql
+        read_only: true
+        bind: {}
+    healthcheck:
+      test:
+        - CMD
+        - pg_isready
+        - -U
+        - postgres
+        - -d
+        - mydb
+      timeout: 2s
+      interval: 2s
+      retries: 20
+  web:
+    environment:
+      FLASK_DEBUG: "1"
+    env_file:
+      - path: .env
+    networks:
+      default: null
+    volumes:
+      - type: bind
+        source: ../../lab2/task04-compose-files/app.py
+        target: /app/app.py
+        read_only: true
+        bind: {}
+    build:
+      context: ../../lab2/task04-compose-files
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+        required: true
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 5001
+        published: "15109"
+        protocol: tcp
+networks:
+  default:
+    name: myapp-dev_default
+volumes:
+  pgdata:
+    name: myapp-dev_pgdata
+
+$ docker compose -f docker-compose.yml -f docker-compose.prod.yml config --no-env-resolution --no-path-resolution
+name: myapp-prod
+services:
+  db:
+    environment:
+      POSTGRES_DB: mydb
+    env_file:
+      - path: .env
+    image: postgres:13
+    networks:
+      default: null
+    volumes:
+      - type: volume
+        source: pgdata
+        target: /var/lib/postgresql/data
+        volume: {}
+      - type: bind
+        source: ../../lab2/task04-compose-files/init.sql
+        target: /docker-entrypoint-initdb.d/init.sql
+        read_only: true
+        bind: {}
+    healthcheck:
+      test:
+        - CMD
+        - pg_isready
+        - -U
+        - postgres
+        - -d
+        - mydb
+      timeout: 2s
+      interval: 2s
+      retries: 20
+  web:
+    restart: always
+    cpus: 0.5
+    env_file:
+      - path: .env
+    image: localhost:5000/ipr/myapp-web:pro09-prod
+    mem_limit: "134217728"
+    memswap_limit: "134217728"
+    networks:
+      default: null
+    pull_policy: always
+    depends_on:
+      db:
+        condition: service_healthy
+        required: true
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 5001
+        published: "15119"
+        protocol: tcp
+networks:
+  default:
+    name: myapp-prod_default
+volumes:
+  pgdata:
+    name: myapp-prod_pgdata

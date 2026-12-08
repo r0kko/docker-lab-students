@@ -1,0 +1,12 @@
+name: myapp-prod
+
+services:
+  web:
+    image: ${WEB_IMAGE:?Set WEB_IMAGE in .env}
+    pull_policy: always
+    restart: always
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: 0.5
+    ports:
+      - "127.0.0.1:${PROD_PORT:-5003}:5001"
