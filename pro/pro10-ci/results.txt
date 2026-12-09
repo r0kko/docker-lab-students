@@ -1,0 +1,14 @@
+Исходники Lab 2, задание 4 и workflow находятся в каталоге app.
+В отдельном репозитории сохраняем его содержимое в корне, включая .github/workflows/docker.yml.
+
+$ actionlint app/.github/workflows/docker.yml
+Код 0. Локально выполняем команды шагов Build image и Smoke test: оба код 0.
+Отправляем образ в учебный локальный реестр, удаляем локальные теги и повторяем загрузку.
+$ docker pull localhost:5000/ipr/ci-myapp-web:b0e25f6c4f00df240bbacf77ab06a6e2c6fb6db4
+Digest: sha256:2aa17051963a7fb8fc1f98e675d2e026299b25b852869a2a70832904c49975b1
+Digest при push и pull совпадает.
+Указываем этот тег в WEB_IMAGE и запускаем docker compose -f compose.registry.yml up --wait.
+HTTP 200: <h1>Users</h1><ul><li>Alice</li><li>Bob</li><li>Charlie</li></ul>
+
+GitHub Actions и Docker Hub: внешний прогон ожидает отдельного репозитория
+и настройки DOCKERHUB_USERNAME / DOCKERHUB_TOKEN. Локальный прогон использует Registry Pro 7.

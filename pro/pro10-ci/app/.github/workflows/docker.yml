@@ -1,0 +1,45 @@
+name: Build and publish Docker image
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: docker build --tag "myapp-web:$GITHUB_SHA" .
+
+      - name: Smoke test
+        env:
+          WEB_IMAGE: myapp-web:${{ github.sha }}
+        run: |
+          POSTGRES_PASSWORD=$(openssl rand -hex 24)
+          export POSTGRES_PASSWORD
+          trap 'docker compose -f compose.registry.yml down --volumes' EXIT
+          docker compose -f compose.registry.yml up --wait
+          response=$(curl --fail --silent --show-error --retry 8 --retry-connrefused \
+            --max-time 3 http://127.0.0.1:5001/)
+          grep -Fq 'Alice' <<< "$response"
+          grep -Fq 'Bob' <<< "$response"
+          grep -Fq 'Charlie' <<< "$response"
+
+      - name: Publish to Docker Hub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          : "${DOCKERHUB_USERNAME:?Set DOCKERHUB_USERNAME}" "${DOCKERHUB_TOKEN:?Set DOCKERHUB_TOKEN}"
+          printf '%s\n' "$DOCKERHUB_TOKEN" | \
+            docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+          image="${DOCKERHUB_USERNAME}/myapp-web:$GITHUB_SHA"
+          docker tag "myapp-web:$GITHUB_SHA" "$image"
+          docker push "$image"
