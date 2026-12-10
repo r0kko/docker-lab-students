@@ -1,0 +1,59 @@
+1. Основной процесс
+$ docker run -d --name warm1 ubuntu:latest
+$ docker wait warm1
+0
+$ docker inspect --format '{{.State.Status}} {{.State.ExitCode}}' warm1
+exited 0
+В docker logs warm1 вывод пустой.
+$ docker rm warm1
+$ docker run -d --name warm1 ubuntu:latest sleep 300
+Статус: running.
+
+2. Имя образа
+$ docker pull nginxs
+Using default tag: latest
+Error response from daemon: pull access denied for nginxs, repository does not exist or may require 'docker login'
+$ docker pull nginx:latest
+Digest: sha256:de707b1306d43065f013aa76e07e2730dc380dd813e45cfd4d36a3cd54fc195d
+Status: Downloaded newer image for nginx:latest
+docker.io/library/nginx:latest
+
+3. Занятый порт
+$ docker run -d --name warm-p1 -p 127.0.0.1:18083:80 nginx:latest
+$ docker run -d --name warm-p2 -p 127.0.0.1:18083:80 nginx:latest
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint warm-p2 (2a40d0b669b834989bcdfea5eab95d03ed6846bce7df4f7ead47aef384c5c6fd): Bind for 127.0.0.1:18083 failed: port is already allocated
+Статус warm-p2: created.
+Повторим ту же команду.
+docker: Error response from daemon: Conflict. The container name "/warm-p2" is already in use by container "160d1ae5a1fee4e23eb87344da917e1849a393d3539a4e0927f4976dc2a73980". You have to remove (or rename) that container to be able to reuse that name.
+$ docker rm warm-p2
+$ docker run -d --name warm-p2 -p 127.0.0.1:18084:80 nginx:latest
+GET http://127.0.0.1:18083/  HTTP 200  Welcome to nginx!
+GET http://127.0.0.1:18084/  HTTP 200  Welcome to nginx!
+
+4. Сети
+В сети bridge запустим ping -c1 warm-a.
+ping: bad address 'warm-a'
+Повторим запрос в сети ipr12-warm.
+PING warm-a (192.168.48.2): 56 data bytes
+64 bytes from 192.168.48.2: seq=0 ttl=64 time=0.084 ms
+
+--- warm-a ping statistics ---
+1 packets transmitted, 1 packets received, 0% packet loss
+round-trip min/avg/max = 0.084/0.084/0.084 ms
+
+5. Данные
+После пересоздания контейнера без тома:
+cat: can't open '/account.txt': No such file or directory
+После пересоздания с тем же томом ipr12-bank:/data:
+$ docker exec bank cat /data/account.txt
+1000 рублей
+
+6. Контекст сборки
+$ docker build --progress=plain -t ipr12-warm-app .
+ERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref jim6yqxdjtxqcarssjcyah37r::rb7p89cg1eki92v740n8gcuzc: "/app.py": not found
+Добавим app.py и соберём образ. Повторим сборку без изменений.
+#6 [2/2] COPY app.py .
+#6 CACHED
+Время повторной сборки: 0,23 с.
+$ docker run --rm ipr12-warm-app
+Привет из контейнера!
