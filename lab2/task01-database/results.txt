@@ -1,0 +1,36 @@
+Образ mysql:8.0, база shop. Пароли передадим через переменные окружения.
+
+Для данных MySQL подключим именованные тома с привязкой к каталогам хоста.
+Первый запуск с томом ipr12-shop, контейнер 67f7d64d33dd.
+$ docker exec -e MYSQL_PWD shopdb mysqladmin --protocol=TCP -h127.0.0.1 ping
+mysqld is alive
+SHOW TABLES;
+Пустой результат.
+Выполним queries.sql с кодировкой utf8mb4.
+name	price
+хлеб	40
+молоко	80
+кефир	95
+
+Остановим и удалим shopdb. Снова подключим ipr12-shop.
+Новый контейнер 8abded69e771. В MYSQL_ROOT_PASSWORD передадим другое значение.
+С новым паролем: ERROR 1045 (доступ запрещён).
+С исходным паролем:
+mysqld is alive
+SELECT COUNT(*) AS total FROM products;
+total
+4
+
+SELECT name, price
+FROM products
+WHERE price < 100
+ORDER BY price, id;
+name	price
+хлеб	40
+молоко	80
+кефир	95
+
+Запустим shopdb с пустым томом ipr12-empty. ID контейнера 175435b06c3d.
+SELECT COUNT(*) FROM products;
+ERROR 1146 (42S02) at line 1: Table 'shop.products' doesn't exist
+После проверки удалим учебный контейнер и оба тестовых тома.
