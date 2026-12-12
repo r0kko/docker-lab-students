@@ -1,0 +1,24 @@
+Запустим проект ipr12-wp из docker-compose.yml.
+В WP_ENV передадим путь к файлу wp.env с паролями вне репозитория.
+Тома привяжем к каталогам хоста.
+$ docker compose --env-file "$WP_ENV" -p ipr12-wp up -d --wait --wait-timeout 150
+db         a7846b26e4fc
+wordpress  88f144c3b6ec
+GET http://127.0.0.1:8080/  HTTP 200
+
+В редакторе WordPress изменим заголовок и текст первой записи. Сохраним изменения.
+$ docker compose --env-file "$WP_ENV" -p ipr12-wp down
+$ docker compose --env-file "$WP_ENV" -p ipr12-wp up -d --wait --wait-timeout 150
+db         42ad0e64c79b
+wordpress  c79c6dfaf9b9
+
+GET http://127.0.0.1:8080/  HTTP 200
+GET /?rest_route=/wp/v2/posts/1  HTTP 200
+id: 1
+status: publish
+title: Что взять на утренний лёд
+Текст, заголовок и идентификатор совпадают с данными до остановки.
+Снимок главной страницы после повторного запуска: wordpress-home.png.
+
+$ docker compose --env-file "$WP_ENV" -p ipr12-wp down
+Сервисы остановлены. Тома ipr12-wp_db-data и ipr12-wp_wp-data сохранены.
